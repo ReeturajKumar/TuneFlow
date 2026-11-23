@@ -8,7 +8,7 @@ export const createSong = async (req, res, next) => {
 			return res.status(400).json({ message: "Please upload all files" });
 		}
 
-		const { title, artist, albumId, duration } = req.body;
+		const { title, artist, albumId, duration, genre } = req.body;
 		const audioFile = req.files.audioFile;
 		const imageFile = req.files.imageFile;
 
@@ -23,6 +23,7 @@ export const createSong = async (req, res, next) => {
 			audioUrl,
 			imageUrl,
 			duration,
+			genre: genre?.trim() || undefined,
 			albumId: albumId || null,
 		});
 
@@ -63,6 +64,25 @@ export const deleteSong = async (req, res, next) => {
 		res.status(200).json({ message: "Song deleted successfully" });
 	} catch (error) {
 		console.log("Error in deleteSong", error);
+		next(error);
+	}
+};
+
+// only the genre is editable for now
+export const updateSong = async (req, res, next) => {
+	try {
+		const genre = typeof req.body.genre === "string" ? req.body.genre.trim() : "";
+		const song = await Song.findByIdAndUpdate(
+			req.params.id,
+			genre ? { genre } : { $unset: { genre: 1 } },
+			{ new: true, runValidators: true }
+		);
+		if (!song) {
+			return res.status(404).json({ message: "Song not found" });
+		}
+		res.status(200).json(song);
+	} catch (error) {
+		console.log("Error in updateSong", error);
 		next(error);
 	}
 };

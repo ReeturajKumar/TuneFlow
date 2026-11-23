@@ -6,6 +6,17 @@ export default {
 	content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
 theme: {
 		extend: {
+			keyframes: {
+				// "now playing" equalizer bars
+				equalize: {
+					"0%, 100%": { transform: "scaleY(0.35)" },
+					"50%": { transform: "scaleY(1)" },
+				},
+			},
+			animation: {
+				equalize: "equalize 0.9s ease-in-out infinite",
+				"spin-slow": "spin 4s linear infinite",
+			},
 			borderRadius: {
 				lg: 'var(--radius)',
 				md: 'calc(var(--radius) - 2px)',

@@ -8,6 +8,9 @@ import AlbumPage from "./pages/album/AlbumPage";
 import AdminPage from "./pages/Admin/AdminPage";
 import { Toaster } from 'react-hot-toast';
 import NotFound from "./pages/NotFound";
+import SearchPage from "./pages/search/SearchPage";
+import LibraryPage from "./pages/library/LibraryPage";
+import RecentPage from "./pages/recent/RecentPage";
 
 function App() {
   return (
@@ -24,6 +27,9 @@ function App() {
 
       <Route element={<MainLayout />}>
         <Route path="/" element={<HomePage />} />
+        <Route path="/search" element={<SearchPage />} />
+        <Route path="/library" element={<LibraryPage />} />
+        <Route path="/recent" element={<RecentPage />} />
         <Route path="/chat" element={<ChatPage />} />
         <Route path="/albums/:albumId" element={<AlbumPage/>} />
         <Route path="*" element={<NotFound/>} />

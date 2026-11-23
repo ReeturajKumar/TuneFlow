@@ -14,6 +14,7 @@ interface ChatStore {
 	userActivities: Map<string, string>;
 	messages: Message[];
 	selectedUser: User | null;
+	unreadCount: number;
 
 	fetchUsers: () => Promise<void>;
 	initSocket: (getToken: () => Promise<string | null>) => void;
@@ -21,6 +22,7 @@ interface ChatStore {
 	sendMessage: (receiverId: string, content: string) => void;
 	fetchMessages: (userId: string) => Promise<void>;
 	setSelectedUser: (user: User | null) => void;
+	clearUnread: () => void;
 }
 
 
@@ -39,6 +41,9 @@ export const useChatStore = create<ChatStore>((set, get) => ({
 	userActivities: new Map(),
 	messages: [],
 	selectedUser: null,
+	unreadCount: 0,
+
+	clearUnread: () => set({ unreadCount: 0 }),
 
 	setSelectedUser: (user) => {
 		set({ selectedUser: user });
@@ -87,8 +92,11 @@ export const useChatStore = create<ChatStore>((set, get) => ({
 			});
 
 			socket.on("receive_message", (message: Message) => {
-				// only show it if that conversation is open
-				if (get().selectedUser?.clerkId !== message.senderId) return;
+				// only show it if that conversation is open; otherwise it's a notification
+				if (get().selectedUser?.clerkId !== message.senderId) {
+					set((state) => ({ unreadCount: state.unreadCount + 1 }));
+					return;
+				}
 				set((state) => ({
 					messages: [...state.messages, message],
 				}));

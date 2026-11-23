@@ -18,6 +18,11 @@ const AudioPlayer = () => {
     }
   }, [isPlaying]);
 
+  // Record history only for songs that actually play
+  useEffect(() => {
+    if (isPlaying && currentSong) usePlayerStore.getState().addRecent(currentSong);
+  }, [isPlaying, currentSong]);
+
   // Handle song end event
   useEffect(() => {
     const audio = audioRef.current;

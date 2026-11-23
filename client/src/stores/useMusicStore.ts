@@ -14,6 +14,7 @@ interface MusicStore {
   madeForYouSongs: Song[];
   trendingSongs: Song[];
   stats: Stats;
+  genres: string[];
 
   fetchAlbums: () => Promise<void>;
   fetchAlbumById: (id: string) => Promise<void>;
@@ -22,6 +23,8 @@ interface MusicStore {
   fetchTrendingSongs: () => Promise<void>;
   fetchStats: () => Promise<void>;
   fetchSongs: () => Promise<void>;
+  fetchGenres: () => Promise<void>;
+  updateSongGenre: (id: string, genre: string) => Promise<void>;
   deleteSong: (id: string) => Promise<void>;
   deleteAlbum: (id: string) => Promise<void>;
 }
@@ -35,6 +38,7 @@ export const useMusicStore = create<MusicStore>((set) => ({
   madeForYouSongs: [],
   featuredSongs: [],
   trendingSongs: [],
+  genres: [],
   stats: {
     totalSongs:0,
     totalAlbums:0,
@@ -71,6 +75,26 @@ export const useMusicStore = create<MusicStore>((set) => ({
       toast.error(error.response?.data?.message || error.message);
     } finally {
       set({ isLoading: false });
+    }
+  },
+
+  fetchGenres: async () => {
+    try {
+      const response = await axiosInstance.get("/songs/genres");
+      set({ genres: response.data });
+    } catch {
+      // chips are optional; leave them empty on failure
+    }
+  },
+
+  updateSongGenre: async (id, genre) => {
+    try {
+      const response = await axiosInstance.patch(`/admin/songs/${id}`, { genre });
+      set((state) => ({ songs: state.songs.map((s) => (s._id === id ? response.data : s)) }));
+      useMusicStore.getState().fetchGenres();
+      toast.success("Genre updated");
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || error.message);
     }
   },
 

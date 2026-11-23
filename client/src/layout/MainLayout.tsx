@@ -3,6 +3,7 @@ import { Outlet } from "react-router-dom"
 import LeftLayout from "./Components/LeftLayout";
 import RightLayout from "./Components/RightLayout";
 import AudioPlayer from "./Components/AudioPlayer";
+import Topbar from "@/components/ui/Topbar";
 import { PlaybackControls } from "./Components/PlayBackControls";
 import { useEffect, useState } from "react";
 
@@ -25,28 +26,30 @@ const MainLayout = () => {
   }, [])
   return (
     <div className="h-screen bg-black text-white flex flex-col">
-      <ResizablePanelGroup direction="horizontal" className="flex-1 flex h-full overflow-hidden p-2">
-        <AudioPlayer/>
-        <ResizablePanel defaultSize={20} maxSize={20}>
-          <LeftLayout/>
-        </ResizablePanel>
+      <AudioPlayer/>
+      <div className="flex flex-1 overflow-hidden">
+        {/* icon rail sits directly on the page background */}
+        <LeftLayout/>
 
-        <ResizableHandle className="w-2 bg-black rounded-lg transition-colors" />
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* navbar sits on the page background, above the content cards */}
+          <Topbar/>
+          <ResizablePanelGroup direction="horizontal" className="flex-1 pb-2 pr-2">
+            <ResizablePanel defaultSize={isMobile ? 100 : 78}>
+              <Outlet/>
+            </ResizablePanel>
 
-        <ResizablePanel defaultSize={isMobile ? 80 : 60}>
-          <Outlet/>
-        </ResizablePanel>
-
-        <ResizableHandle className="w-2 bg-black rounded-lg transition-colors" />
-
-        {!isMobile && (
-          <>
-          <ResizablePanel defaultSize={20} minSize={0} maxSize={20} collapsedSize={0}>
-            <RightLayout/>
-          </ResizablePanel>
-        </>
-        )}
-      </ResizablePanelGroup>
+            {!isMobile && (
+              <>
+                <ResizableHandle className="w-2 bg-black rounded-lg transition-colors" />
+                <ResizablePanel defaultSize={22} minSize={0} maxSize={25} collapsedSize={0}>
+                  <RightLayout/>
+                </ResizablePanel>
+              </>
+            )}
+          </ResizablePanelGroup>
+        </div>
+      </div>
       <PlaybackControls/>
     </div>
   )

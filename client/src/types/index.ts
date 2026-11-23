@@ -3,6 +3,7 @@ export interface Song {
 	title: string;
 	artist: string;
 	albumId: string | null;
+	genre?: string;
 	imageUrl: string;
 	audioUrl: string;
 	duration: number;

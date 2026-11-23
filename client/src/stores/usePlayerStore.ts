@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { persist } from "zustand/middleware";
 import { Song } from "@/types";
 import { useChatStore } from "./useChatStore";
 
@@ -12,7 +13,9 @@ interface PlayerStore {
   isPlaying: boolean;
   queue: Song[];
   currentIndex: number;
+  recentSongs: Song[];
 
+  addRecent: (song: Song) => void;
   initialQueue: (songs: Song[]) => void;
   playAlbum: (songs: Song[], startIndex?: number) => void;
   setCurrentSong: (song: Song | null) => void;
@@ -21,11 +24,17 @@ interface PlayerStore {
   playPrevious: () => void;
 }
 
-export const usePlayerStore = create<PlayerStore>((set, get) => ({
+export const usePlayerStore = create<PlayerStore>()(persist((set, get) => ({
   currentSong: null,
   isPlaying: false,
   queue: [],
   currentIndex: -1,
+  recentSongs: [],
+
+  // newest first, no duplicates, capped at 20
+  addRecent: (song) => {
+    set({ recentSongs: [song, ...get().recentSongs.filter((s) => s._id !== song._id)].slice(0, 20) });
+  },
 
   initialQueue: (songs: Song[]) => {
     set({
@@ -116,4 +125,8 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
       emitActivity("Idle");
     }
   },
+}), {
+  name: "tuneflow-player",
+  // only history survives a reload; playback state starts fresh
+  partialize: (state) => ({ recentSongs: state.recentSongs }),
 }));

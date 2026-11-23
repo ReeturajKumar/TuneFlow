@@ -1,109 +1,80 @@
 import { useEffect } from "react";
-import { useMusicStore } from "@/stores/useMusicStore"; // Zustand store
-import PlayListSkeltons from "@/components/skeltons/PlayListSkeltons";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { buttonVariants } from "@/components/ui/button";
+import { NavLink } from "react-router-dom";
+import { History, HomeIcon, LayoutDashboardIcon, Library, MessageCircle, Search, type LucideIcon } from "lucide-react";
+import { SignedIn } from "@clerk/clerk-react";
+import { useMusicStore } from "@/stores/useMusicStore";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { cn } from "@/lib/utils";
-import { Link } from "react-router-dom";
-import { HomeIcon, LibraryIcon, MessageCircle } from "lucide-react";
-import { SignedIn, SignedOut } from "@clerk/clerk-react";
+import logo from "../../../public/logo.png";
+
+const itemClass = (isActive: boolean) =>
+  cn(
+    "flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors",
+    isActive ? "bg-[#6c63ff]/20 text-white" : "text-zinc-500 hover:bg-zinc-800/60 hover:text-white"
+  );
+
+const NavItem = ({ to, label, icon: Icon }: { to: string; label: string; icon: LucideIcon }) => (
+  <NavLink to={to} end title={label} aria-label={label} className={({ isActive }) => itemClass(isActive)}>
+    <Icon className="size-5" />
+  </NavLink>
+);
 
 const LeftLayout = () => {
   const { albums, fetchAlbums, isLoading } = useMusicStore();
+  const { isAdmin } = useAuthStore();
 
   useEffect(() => {
     fetchAlbums();
   }, [fetchAlbums]);
 
   return (
-    <div className="h-full flex flex-col gap-2 max-w-[500px]:hidden">
-      {/* Navigation */}
-      <div className="rounded-lg bg-zinc-900 p-4">
-        <div className="space-y-2">
-          <Link
-            to="/"
-            className={cn(
-              buttonVariants({
-                variant: "ghost",
-                className: "w-full justify-start text-white hover:bg-zinc-800 transition duration-300",
-              })
-            )}
-          >
-            <HomeIcon className="mr-2 size-5" />
-            <span className="hidden sm:inline">Home</span>
-          </Link>
-          <SignedIn>
-            <Link
-              to="/chat"
-              className={cn(
-                buttonVariants({
-                  variant: "ghost",
-                  className: "w-full justify-start text-white hover:bg-zinc-800 transition duration-300",
-                })
-              )}
-            >
-              <MessageCircle className="mr-2 size-6" />
-              <span className="hidden sm:inline">Messages</span>
-            </Link>
-          </SignedIn>
+    <nav className="flex h-full w-16 shrink-0 flex-col items-center gap-2 py-4" aria-label="Main">
+      <NavLink to="/" title="TuneFlow" aria-label="TuneFlow home" className="mb-3">
+        <img src={logo} alt="" className="size-8" />
+      </NavLink>
+
+      <NavItem to="/" label="Home" icon={HomeIcon} />
+      <NavItem to="/search" label="Search" icon={Search} />
+      <NavItem to="/library" label="Your Library" icon={Library} />
+      <NavItem to="/recent" label="Recently played" icon={History} />
+
+      <SignedIn>
+        <NavItem to="/chat" label="Messages" icon={MessageCircle} />
+
+        <div className="my-2 h-px w-6 shrink-0 bg-zinc-800" aria-hidden="true" />
+
+        {/* Library: album covers. Padding keeps the active ring from being clipped;
+            the mask fades covers out at the edges instead of slicing them. */}
+        <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-2.5 overflow-y-auto px-1 py-2 [mask-image:linear-gradient(to_bottom,transparent,#000_12px,#000_calc(100%-32px),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {isLoading && albums.length === 0
+            ? Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="size-10 shrink-0 animate-pulse rounded-lg bg-zinc-800" />
+              ))
+            : albums.map((album) => (
+                <NavLink
+                  key={album._id}
+                  to={`/albums/${album._id}`}
+                  title={`${album.title} · ${album.artist}`}
+                  aria-label={album.title}
+                  className={({ isActive }) =>
+                    cn(
+                      "size-10 shrink-0 overflow-hidden rounded-lg ring-2 transition",
+                      isActive ? "ring-[#6c63ff]" : "ring-transparent opacity-80 hover:opacity-100"
+                    )
+                  }
+                >
+                  <img src={album.imageUrl} alt="" className="size-full object-cover" />
+                </NavLink>
+              ))}
         </div>
-      </div>
+      </SignedIn>
 
-      {/* Library */}
-      <div className="flex-1 rounded-lg bg-zinc-900 p-4">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center text-white px-2">
-            <LibraryIcon className="mr-2 size-5" />
-            <span className="text-xl font-semibold hidden sm:inline">Playlists</span>
-          </div>
+      {isAdmin && (
+        <div className="mt-auto pt-2">
+          <NavItem to="/admin-panel" label="Admin dashboard" icon={LayoutDashboardIcon} />
         </div>
-
-        {/* Check if user is signed in */}
-        <SignedOut>
-          <div className="h-full flex flex-col items-center justify-center space-y-4">
-            <div
-              className="relative p-6 text-center space-y-2 bg-zinc-800 rounded-lg shadow-lg w-[250px] mx-auto"
-            >
-              <MessageCircle className="mx-auto text-[#6c63ff] size-8 mb-4" />
-              <p className="text-lg text-white font-semibold">Please Log In</p>
-              <p className="text-sm text-zinc-400">To access the playlists, please log in first.</p>
-            </div>
-          </div>
-        </SignedOut>
-
-        <SignedIn>
-          <ScrollArea className="h-[calc(100vh-300px)]">
-            <div className="space-y-2">
-              {isLoading ? (
-                <PlayListSkeltons />
-              ) : Array.isArray(albums) && albums.length > 0 ? (
-                albums.map((album) => (
-                  <Link
-                    to={`/albums/${album._id}`}
-                    key={album._id}
-                    className="p-2 hover:bg-zinc-800 rounded-md flex items-center gap-5 group cursor-pointer transition duration-300 transform hover:scale-105"
-                  >
-                    {/* Responsive Image: Hidden for screens <= 500px */}
-                    <img
-                      src={album.imageUrl}
-                      alt="Playlist"
-                      className="hidden sm:block max-w-[500px]:hidden w-12 h-12 rounded-md flex-shrink-0 object-cover"
-                    />
-                    {/* Album Details */}
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-lg truncate text-white">{album.title}</p>
-                      <p className="text-sm text-zinc-400 truncate">{album.artist}</p>
-                    </div>
-                  </Link>
-                ))
-              ) : (
-                <div className="text-zinc-400 text-center">No albums available</div>
-              )}
-            </div>
-          </ScrollArea>
-        </SignedIn>
-      </div>
-    </div>
+      )}
+    </nav>
   );
 };
 

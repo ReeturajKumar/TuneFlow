@@ -22,7 +22,7 @@ const app = express();
 const PORT = process.env.PORT || 8080;
 
 // comma-separated, e.g. "https://tuneflow.vercel.app,http://localhost:3000"
-const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:3000").split(",").map((o) => o.trim());
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:3000").split(",").map((o) => o.trim().replace(/\/+$/, ""));
 
 const httpServer = createServer(app);
 initializeSocket(httpServer, allowedOrigins);

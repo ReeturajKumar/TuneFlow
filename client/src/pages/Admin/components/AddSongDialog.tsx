@@ -22,10 +22,11 @@ interface NewSong {
 	artist: string;
 	album: string;
 	duration: string;
+	genre: string;
 }
 
 const AddSongDialog = () => {
-	const { albums, fetchSongs, fetchStats } = useMusicStore();
+	const { albums, genres, fetchSongs, fetchStats, fetchGenres } = useMusicStore();
 	const [songDialogOpen, setSongDialogOpen] = useState(false);
 	const [isLoading, setIsLoading] = useState(false);
 
@@ -34,6 +35,7 @@ const AddSongDialog = () => {
 		artist: "",
 		album: "",
 		duration: "0",
+		genre: "",
 	});
 
 	const [files, setFiles] = useState<{ audio: File | null; image: File | null }>({
@@ -57,6 +59,7 @@ const AddSongDialog = () => {
 			formData.append("title", newSong.title);
 			formData.append("artist", newSong.artist);
 			formData.append("duration", newSong.duration);
+			if (newSong.genre.trim()) formData.append("genre", newSong.genre.trim());
 			if (newSong.album && newSong.album !== "none") {
 				formData.append("albumId", newSong.album);
 			}
@@ -75,6 +78,7 @@ const AddSongDialog = () => {
 				artist: "",
 				album: "",
 				duration: "0",
+				genre: "",
 			});
 
 			setFiles({
@@ -85,6 +89,7 @@ const AddSongDialog = () => {
 			setSongDialogOpen(false);
 			fetchSongs();
 			fetchStats();
+			fetchGenres();
 		} catch (error: any) {
 			toast.error("Failed to add song: " + (error.response?.data?.message || error.message));
 		} finally {
@@ -176,6 +181,24 @@ const AddSongDialog = () => {
 							onChange={(e) => setNewSong({ ...newSong, artist: e.target.value })}
 							className='bg-zinc-800 border-zinc-700'
 						/>
+					</div>
+
+					<div className='space-y-2'>
+						<label className='text-sm font-medium'>Genre</label>
+						{/* free text, with existing genres suggested so spelling stays consistent */}
+						<Input
+							list='genre-options'
+							value={newSong.genre}
+							onChange={(e) => setNewSong({ ...newSong, genre: e.target.value })}
+							placeholder='e.g. Romantic, Party, Lo-fi'
+							maxLength={40}
+							className='bg-zinc-800 border-zinc-700'
+						/>
+						<datalist id='genre-options'>
+							{genres.map((g) => (
+								<option key={g} value={g} />
+							))}
+						</datalist>
 					</div>
 
 					<div className='space-y-2'>

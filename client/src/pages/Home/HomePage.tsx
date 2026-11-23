@@ -1,4 +1,3 @@
-import Topbar from "@/components/ui/Topbar";
 import { useMusicStore } from "@/stores/useMusicStore";
 import { useEffect } from "react";
 import FeaturedSection from "./components/FeaturedSection";
@@ -60,7 +59,6 @@ const HomePage = () => {
 
   return (
     <main className="rounded-md overflow-hidden h-full bg-gradient-to-b from-zinc-800 to-zinc-900">
-      <Topbar />
       <ScrollArea className="h-[calc(100vh-180px)]">
         <div className="p-6 sm:p-8">
           {/* Animated Time-Based Greeting */}

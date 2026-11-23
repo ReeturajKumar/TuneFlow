@@ -1,46 +1,101 @@
-import { SignedOut, UserButton } from "@clerk/clerk-react";
-import { LayoutDashboardIcon } from "lucide-react";
-import { Link } from "react-router-dom";
+import { SignedIn, SignedOut, UserButton, useUser } from "@clerk/clerk-react";
+import { useEffect } from "react";
+import { MessageCircle, Search, ShieldCheck } from "lucide-react";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import SignInOAuthButton from "./SignInOAuthButton";
 import { useAuthStore } from "@/stores/useAuthStore";
-import logo from "../../../public/logo.png";
+import { useChatStore } from "@/stores/useChatStore";
+import { useMusicStore } from "@/stores/useMusicStore";
 import { cn } from "@/lib/utils";
-import { buttonVariants } from "./button";
+
+const iconBtn =
+  "relative flex size-9 items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white";
 
 const Topbar = () => {
   const { isAdmin } = useAuthStore();
+  const { genres, fetchGenres } = useMusicStore();
+  const { users, onlineUsers } = useChatStore();
+  const { user } = useUser();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    fetchGenres();
+  }, [fetchGenres]);
+  const { pathname } = useLocation();
+  const [params] = useSearchParams();
+
+  const onSearchPage = pathname === "/search";
+  const query = onSearchPage ? params.get("q") ?? "" : "";
+
+  // the URL is the single source of truth for the query, so the Search page and the bar stay in sync
+  const search = (q: string) =>
+    navigate(q ? `/search?q=${encodeURIComponent(q)}` : "/search", { replace: onSearchPage });
+
+  // quick chips: most-used genres (server sorts by song count)
+  const topGenres = genres.slice(0, 3);
+  const friendOnline = users.some((u) => onlineUsers.has(u.clerkId));
 
   return (
-    <div className="flex items-center justify-between p-4 sticky top-0 bg-zinc-900/75 backdrop-blur-md z-10">
-      {/* Left Section */}
-      <Link to={"/"} className="flex gap-2 items-center text-2xl font-extrabold cursor-pointer">
-        <img src={logo} alt="TuneFlow" className="w-8 h-8 md:w-10 md:h-10" />
-        <span className="hidden md:block">TuneFlow</span>
-      </Link>
-
-      {/* Right Section */}
-      <div className="flex items-center gap-4 sm:gap-2 md:gap-4">
-        {/* Admin Access: Show Dashboard Link */}
-        {isAdmin && (
-          <Link
-            to={"/admin-panel"}
-            className={cn(buttonVariants({ variant: "outline" }))}
-          >
-            <LayoutDashboardIcon className="w-5 h-5 mr-2" />
-            <span className="hidden sm:inline">Admin Dashboard</span>
-          </Link>
-        )}
-
-        {/* Signed Out State */}
-        <SignedOut>
-          {/* Show Sign In Button */}
-          <SignInOAuthButton />
-        </SignedOut>
-
-        {/* User Button (Always visible when signed in) */}
-        <UserButton />
+    <header className="flex items-center gap-3 py-2 pr-2">
+      {/* Search pill */}
+      <div className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900 pl-4 pr-1.5">
+        <Search className="size-4 shrink-0 text-zinc-400" aria-hidden="true" />
+        <input
+          value={query}
+          onChange={(e) => search(e.target.value)}
+          placeholder="Search songs, artists, genres..."
+          aria-label="Search"
+          className="h-full min-w-0 flex-1 bg-transparent text-sm text-white placeholder:text-zinc-500 focus:outline-none"
+        />
+        <div className="hidden shrink-0 items-center gap-1.5 lg:flex">
+          {topGenres.map((genre) => (
+            <button
+              key={genre}
+              type="button"
+              onClick={() => search(genre)}
+              className={cn(
+                "max-w-[120px] truncate rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
+                query === genre
+                  ? "border-[#6c63ff] bg-[#6c63ff]/20 text-white"
+                  : "border-zinc-700 bg-zinc-800 text-zinc-300 hover:text-white"
+              )}
+            >
+              {genre}
+            </button>
+          ))}
+        </div>
       </div>
-    </div>
+
+      {/* Quick actions */}
+      <SignedIn>
+        <div className="flex h-11 shrink-0 items-center gap-0.5 rounded-full border border-zinc-800 bg-zinc-900 px-1">
+          {isAdmin && (
+            <Link to="/admin-panel" className={iconBtn} title="Admin dashboard" aria-label="Admin dashboard">
+              <ShieldCheck className="size-[18px]" />
+            </Link>
+          )}
+          <Link to="/chat" className={iconBtn} title="Messages" aria-label="Messages">
+            <MessageCircle className="size-[18px]" />
+            {friendOnline && (
+              <span className="absolute right-2 top-2 size-1.5 rounded-full bg-[#6c63ff]" aria-label="Friends online" />
+            )}
+          </Link>
+        </div>
+      </SignedIn>
+
+      {/* Account */}
+      <SignedIn>
+        <div className="flex h-11 shrink-0 items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900 pl-4 pr-1.5">
+          <span className="hidden max-w-[120px] truncate text-sm font-medium md:inline">{user?.firstName}</span>
+          <UserButton appearance={{ elements: { avatarBox: "size-8" } }} />
+        </div>
+      </SignedIn>
+      <SignedOut>
+        <div className="shrink-0 [&_button]:h-11 [&_button]:rounded-full [&_button]:px-5">
+          <SignInOAuthButton />
+        </div>
+      </SignedOut>
+    </header>
   );
 };
 
