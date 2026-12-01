@@ -21,13 +21,6 @@ const ChatPage = () => {
   const { user } = useUser();
   const {messages, fetchMessages, fetchUsers, selectedUser, clearUnread } = useChatStore();
   const endRef = useRef<HTMLDivElement>(null);
-  // TEMP PREVIEW DATA
-  useEffect(() => {
-    const img = (n: number) => `https://i.pravatar.cc/80?img=${n}`;
-    const users = ["Adnan Shah", "Arsalan Khan", "Brock Lesnar", "Dhananjay Thakur", "Owais Qureshi", "Prathamesh Jha", "Saumili", "Selfish Roster"].map((n, i) => ({ _id: String(i), clerkId: "c" + i, fullName: n, imageUrl: img(i + 3) }));
-    const msgs = Array.from({ length: 14 }).map((_, i) => ({ _id: "m" + i, senderId: i % 3 ? "c0" : "me", receiverId: i % 3 ? "me" : "c0", content: i === 5 ? "This is a much longer message to check that long text wraps nicely inside the bubble on very small phone screens without overflowing." : "Message number " + (i + 1), createdAt: new Date(Date.now() - (14 - i) * 60000).toISOString(), updatedAt: "" }));
-    useChatStore.setState({ users, onlineUsers: new Set(["c0", "c2", "c5"]), messages: msgs, isLoading: false });
-  }, []);
 
   // keep the newest message in view (opening a chat and on new messages)
   useEffect(() => {
@@ -44,7 +37,7 @@ const ChatPage = () => {
   }, [fetchUsers, user]);
 
   useEffect(() => {
-    if (selectedUser && false) fetchMessages(selectedUser.clerkId);
+    if (selectedUser) fetchMessages(selectedUser.clerkId);
   }, [selectedUser, fetchMessages]);
   return (
     <main className="h-full overflow-hidden">
