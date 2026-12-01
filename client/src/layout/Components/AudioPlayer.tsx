@@ -1,6 +1,11 @@
 import { usePlayerStore } from "@/stores/usePlayerStore";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useAuth } from "@clerk/clerk-react";
 import { axiosInstance } from "@/lib/axios";
+import SignInPrompt from "./SignInPrompt";
+
+// signed-out listeners get this many seconds of each song
+const PREVIEW_SECONDS = 20;
 
 const AudioPlayer = () => {
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -8,6 +13,24 @@ const AudioPlayer = () => {
   const countedSongIdRef = useRef<string | null>(null);
 
   const { currentSong, isPlaying, playNext, volume, muted, restartKey } = usePlayerStore();
+  const { isLoaded, isSignedIn } = useAuth();
+  const isGuest = isLoaded && !isSignedIn;
+  const [showSignIn, setShowSignIn] = useState(false);
+
+  // guests: stop at the preview limit (also catches seeking past it) and ask them to sign in
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio || !isGuest) return;
+    const checkPreview = () => {
+      if (audio.currentTime < PREVIEW_SECONDS || audio.paused) return;
+      audio.pause();
+      audio.currentTime = PREVIEW_SECONDS;
+      usePlayerStore.setState({ isPlaying: false });
+      setShowSignIn(true);
+    };
+    audio.addEventListener("timeupdate", checkPreview);
+    return () => audio.removeEventListener("timeupdate", checkPreview);
+  }, [isGuest]);
 
   // Handle play/pause based on isPlaying state
   useEffect(() => {
@@ -82,7 +105,17 @@ const AudioPlayer = () => {
     }
   }, [currentSong, isPlaying]);
 
-  return <audio ref={audioRef} />;
+  return (
+    <>
+      <audio ref={audioRef} />
+      <SignInPrompt
+        open={showSignIn && isGuest}
+        onOpenChange={setShowSignIn}
+        song={currentSong}
+        seconds={PREVIEW_SECONDS}
+      />
+    </>
+  );
 };
 
 export default AudioPlayer;
