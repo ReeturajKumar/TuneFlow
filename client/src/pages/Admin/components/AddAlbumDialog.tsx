@@ -1,162 +1,177 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ImagePlus, Plus } from "lucide-react";
+import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { axiosInstance } from "@/lib/axios";
-import { Plus, Upload } from "lucide-react";
-import { useRef, useState } from "react";
-import toast from "react-hot-toast";
-import { useMusicStore } from "@/stores/useMusicStore";
+import { cn, noScrollbar } from "@/lib/utils";
 import { useFileDrop } from "@/lib/useFileDrop";
+import { useMusicStore } from "@/stores/useMusicStore";
+import MultiPicker from "./MultiPicker";
+
+const MAX_YEAR = new Date().getFullYear() + 1;
 
 const AddAlbumDialog = () => {
-  const { fetchAlbums, fetchStats } = useMusicStore();
-  const [albumDialogOpen, setAlbumDialogOpen] = useState(false);
-  const [isLoading, setLoading] = useState(false);
+  const { fetchAlbums, fetchStats, singers, fetchSingers } = useMusicStore();
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [newAlbum, setNewAlbum] = useState({
-    title: "",
-    artist: "",
-    releaseYear: new Date().getFullYear(),
-  });
+  const [title, setTitle] = useState("");
+  const [year, setYear] = useState("");
+  const [artists, setArtists] = useState<string[]>([]);
+  const [cover, setCover] = useState<File | null>(null);
+  const { isDragging, dropProps } = useFileDrop(setCover);
 
-  const [imageFile, setImageFile] = useState<File | null>(null);
-  const { isDragging, dropProps } = useFileDrop(setImageFile);
+  const coverUrl = useMemo(() => (cover ? URL.createObjectURL(cover) : null), [cover]);
+  useEffect(() => {
+    if (!coverUrl) return;
+    return () => URL.revokeObjectURL(coverUrl);
+  }, [coverUrl]);
 
-  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setImageFile(file);
+  const toggleArtist = (name: string) =>
+    setArtists((cur) => (cur.includes(name) ? cur.filter((n) => n !== name) : [...cur, name]));
+
+  // fresh form (and an up-to-date singer list) every time the dialog opens
+  const handleOpenChange = (next: boolean) => {
+    if (next) {
+      setTitle("");
+      setYear("");
+      setArtists([]);
+      setCover(null);
+      fetchSingers({ silent: true });
     }
+    setOpen(next);
   };
 
+  const yearNum = Number(year);
+  const yearValid = Number.isInteger(yearNum) && yearNum >= 1900 && yearNum <= MAX_YEAR;
+  const valid = cover !== null && title.trim() !== "" && artists.length > 0 && yearValid;
+
   const handleSubmit = async () => {
-    if (!imageFile || !newAlbum.title || !newAlbum.artist) {
-      return toast.error("All fields are required");
-    }
-
-    setLoading(true);
+    if (!valid || !cover) return;
+    setSaving(true);
     try {
-      const formData = new FormData();
-      formData.append("title", newAlbum.title);
-      formData.append("artist", newAlbum.artist);
-      formData.append("releaseYear", newAlbum.releaseYear.toString());
-      formData.append("imageFile", imageFile);
+      const data = new FormData();
+      data.append("title", title.trim());
+      // same "A, B" format the singer stats split on
+      data.append("artist", artists.join(", "));
+      data.append("releaseYear", String(yearNum));
+      data.append("imageFile", cover);
+      await axiosInstance.post("/admin/albums", data);
 
-      await axiosInstance.post("/admin/albums", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-
-      toast.success("Album created successfully");
-      setAlbumDialogOpen(false);
-      setNewAlbum({
-        title: "",
-        artist: "",
-        releaseYear: new Date().getFullYear(),
-      });
-      setImageFile(null);
+      toast.success("Album created");
+      setOpen(false);
       fetchAlbums();
       fetchStats();
-    } catch (error: any) {
-      toast.error(`Error creating album: ${error.response?.data?.message || error.message}`);
+    } catch (error: unknown) {
+      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      toast.error(err.response?.data?.message || err.message || "Could not create album");
     } finally {
-      setLoading(false);
+      setSaving(false);
     }
   };
 
   return (
-    <Dialog open={albumDialogOpen} onOpenChange={setAlbumDialogOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button className="bg-emerald-500 hover:bg-emerald-600 text-black">
+        <Button className="bg-emerald-500 text-black hover:bg-emerald-600">
           <Plus className="mr-2 h-4 w-4" />
           Add Album
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="bg-zinc-900 border-zinc-700 max-h-[80vh] overflow-auto">
+      <DialogContent className={cn("max-h-[90dvh] max-w-5xl overflow-y-auto border-zinc-700 bg-zinc-900", noScrollbar)}>
         <DialogHeader>
           <DialogTitle>Add New Album</DialogTitle>
-          <DialogDescription>Add a new album to your collection.</DialogDescription>
+          <DialogDescription>Upload a cover, name the album and pick its artists.</DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 py-4">
-          {/* Hidden File Input */}
+        <div className="grid gap-6 md:grid-cols-[280px_1fr]">
+          {/* cover: click or drag & drop, with preview */}
           <input
             type="file"
             accept="image/*"
             ref={fileInputRef}
             className="hidden"
-            onChange={handleImageSelect}
+            onChange={(e) => setCover(e.target.files?.[0] ?? null)}
           />
-
-          {/* Image Upload Area */}
-          <div
-            className={`flex items-center justify-center p-6 border-2 border-dashed rounded-lg cursor-pointer transition-colors ${
-              isDragging ? "border-[#6c63ff] bg-[#6c63ff]/10" : "border-zinc-700"
-            }`}
+          <button
+            type="button"
             onClick={() => fileInputRef.current?.click()}
             {...dropProps}
+            aria-label={cover ? "Change album cover" : "Upload album cover"}
+            className={cn(
+              "relative mx-auto flex aspect-square w-full max-w-[180px] items-center md:max-w-[280px] justify-center overflow-hidden rounded-xl border-2 border-dashed transition-colors",
+              isDragging ? "border-[#6c63ff] bg-[#6c63ff]/10" : "border-zinc-700 bg-zinc-800/60"
+            )}
           >
-            <div className="text-center">
-              <div className="p-3 bg-zinc-800 rounded-full inline-block mb-2">
-                <Upload className="h-6 w-6 text-zinc-400" />
+            {coverUrl ? (
+              <img src={coverUrl} alt="" className="size-full object-cover" />
+            ) : (
+              <span className="flex flex-col items-center gap-2 px-4 text-center text-sm text-zinc-400">
+                <ImagePlus className="size-8" />
+                {isDragging ? "Drop the cover here" : "Drag & drop or click to upload the cover"}
+              </span>
+            )}
+          </button>
+
+          <div className="min-w-0 space-y-4">
+            <div className="grid gap-4 sm:grid-cols-[1fr_140px]">
+              <div className="space-y-2">
+                <label htmlFor="album-title" className="text-sm font-medium">Album Title</label>
+                <Input
+                  id="album-title"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Album title"
+                  className="border-zinc-700 bg-zinc-800"
+                />
               </div>
-              <div className="text-sm text-zinc-400 mb-2">
-                {isDragging ? "Drop image here" : imageFile ? imageFile.name : "Drag & drop or upload album cover"}
+              <div className="space-y-2">
+                <label htmlFor="album-year" className="text-sm font-medium">Release Year</label>
+                <Input
+                  id="album-year"
+                  type="number"
+                  inputMode="numeric"
+                  min={1900}
+                  max={MAX_YEAR}
+                  value={year}
+                  onChange={(e) => setYear(e.target.value)}
+                  placeholder="Year"
+                  // hide the number spinner arrows
+                  className="border-zinc-700 bg-zinc-800 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                />
               </div>
-              <Button variant="outline" size="sm" className="text-xs">
-                Choose File
-              </Button>
             </div>
-          </div>
 
-          {/* Album Title */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Album Title</label>
-            <Input
-              value={newAlbum.title}
-              onChange={(e) => setNewAlbum({ ...newAlbum, title: e.target.value })}
-              className="bg-zinc-800 border-zinc-700"
-              placeholder="Enter album title"
-            />
-          </div>
-
-          {/* Artist */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Artist</label>
-            <Input
-              value={newAlbum.artist}
-              onChange={(e) => setNewAlbum({ ...newAlbum, artist: e.target.value })}
-              className="bg-zinc-800 border-zinc-700"
-              placeholder="Enter artist name"
-            />
-          </div>
-
-          {/* Release Year */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Release Year</label>
-            <Input
-              type="number"
-              min={1900}
-              value={newAlbum.releaseYear}
-              onChange={(e) =>
-                setNewAlbum({ ...newAlbum, releaseYear: parseInt(e.target.value) || new Date().getFullYear() })
-              }
-              className="bg-zinc-800 border-zinc-700"
-              placeholder="Enter release year"
-              max={new Date().getFullYear()}
+            <MultiPicker
+              label="Artists"
+              items={singers.map((s) => ({ id: s.name, label: s.name, imageUrl: s.imageUrl }))}
+              selected={artists}
+              onToggle={toggleArtist}
+              searchPlaceholder="Search singers"
+              emptyText="No singers yet. Add them in the Singers tab first."
+              round
             />
           </div>
         </div>
 
-        {/* Dialog Footer */}
         <DialogFooter>
-          <Button variant="outline" onClick={() => setAlbumDialogOpen(false)} disabled={isLoading}>
+          <Button variant="outline" onClick={() => setOpen(false)} disabled={saving}>
             Cancel
           </Button>
-          <Button onClick={handleSubmit} disabled={isLoading || !imageFile || !newAlbum.title || !newAlbum.artist}>
-            {isLoading ? "Creating..." : "Add Album"}
+          <Button onClick={handleSubmit} disabled={saving || !valid}>
+            {saving ? "Creating..." : "Add Album"}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,7 +1,11 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useMusicStore } from "@/stores/useMusicStore";
 import SectionHeader from "@/components/SectionHeader";
+
+const arrowBtn =
+  "flex size-8 items-center justify-center rounded-full bg-zinc-900 text-white ring-1 ring-zinc-800 disabled:cursor-not-allowed disabled:opacity-30";
 
 // round singer profiles under the playlist cards; most-listened first
 const SingerRow = () => {
@@ -10,6 +14,22 @@ const SingerRow = () => {
   useEffect(() => {
     fetchSingers({ silent: true });
   }, [fetchSingers]);
+
+  // arrows scroll the row by about one view; each is disabled at its end
+  const rowRef = useRef<HTMLUListElement>(null);
+  const [edges, setEdges] = useState({ start: true, end: true });
+  const updateEdges = useCallback(() => {
+    const el = rowRef.current;
+    if (!el) return;
+    setEdges({ start: el.scrollLeft <= 1, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 1 });
+  }, []);
+  useEffect(() => {
+    updateEdges();
+    window.addEventListener("resize", updateEdges);
+    return () => window.removeEventListener("resize", updateEdges);
+  }, [updateEdges, singers.length]);
+  const scroll = (dir: 1 | -1) =>
+    rowRef.current?.scrollBy({ left: dir * rowRef.current.clientWidth * 0.8, behavior: "smooth" });
 
   if (singersLoading && singers.length === 0) {
     return (
@@ -31,8 +51,21 @@ const SingerRow = () => {
 
   return (
     <section className="mb-8" aria-labelledby="singers-heading">
-      <SectionHeader id="singers-heading" title="Popular Singers" subtitle="The voices everyone's listening to right now" />
-      <ul className="-mx-1 flex snap-x gap-5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <SectionHeader id="singers-heading" title="Popular Singers" subtitle="The voices everyone's listening to right now"
+        action={
+          !(edges.start && edges.end) && (
+            <div className="flex shrink-0 items-center gap-2">
+              <button type="button" onClick={() => scroll(-1)} disabled={edges.start} aria-label="Previous singers" className={arrowBtn}>
+                <ChevronLeft className="size-4" />
+              </button>
+              <button type="button" onClick={() => scroll(1)} disabled={edges.end} aria-label="Next singers" className={arrowBtn}>
+                <ChevronRight className="size-4" />
+              </button>
+            </div>
+          )
+        }
+      />
+      <ul ref={rowRef} onScroll={updateEdges} className="-mx-1 flex snap-x gap-5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {sorted.map((singer) => (
           <li key={singer._id} className="w-24 shrink-0 snap-start">
             {/* opens all of this singer's songs via search */}

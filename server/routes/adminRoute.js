@@ -7,6 +7,7 @@ import {
   deleteSong,
   updateAlbum,
   updateSong,
+  addSongsToPlaylists,
 } from "../controller/adminController.js";
 import { protectRoute, requireAdmin } from "../middelware/authMiddelware.js";
 import { createSinger, deleteSinger, updateSinger } from "../controller/singerController.js";
@@ -19,6 +20,8 @@ router.use(protectRoute, requireAdmin);
 router.get("/check", checkAdmin);
 
 router.post("/songs", createSong);
+// before /songs/:id routes so "playlists" is not read as an id
+router.post("/songs/playlists", addSongsToPlaylists);
 router.patch("/songs/:id", updateSong);
 router.delete("/songs/:id", deleteSong);
 router.post("/albums", createAlbum);

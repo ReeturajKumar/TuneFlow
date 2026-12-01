@@ -27,6 +27,8 @@ interface MusicStore {
   fetchSongs: () => Promise<void>;
   fetchGenres: () => Promise<void>;
   updateSongGenre: (id: string, genre: string) => Promise<void>;
+  updateSong: (id: string, data: FormData) => Promise<boolean>;
+  addSongsToPlaylists: (songIds: string[], albumIds: string[]) => Promise<boolean>;
   deleteSong: (id: string) => Promise<void>;
   deleteAlbum: (id: string) => Promise<void>;
   fetchSingers: (opts?: { silent?: boolean }) => Promise<void>;
@@ -171,6 +173,33 @@ export const useMusicStore = create<MusicStore>((set) => ({
       set({ genres: response.data });
     } catch {
       // chips are optional; leave them empty on failure
+    }
+  },
+
+  // full edit; playlist membership may change, so albums are refetched
+  updateSong: async (id, data) => {
+    try {
+      const response = await axiosInstance.patch(`/admin/songs/${id}`, data);
+      set((state) => ({ songs: state.songs.map((s) => (s._id === id ? response.data : s)) }));
+      useMusicStore.getState().fetchAlbums();
+      useMusicStore.getState().fetchGenres();
+      toast.success("Song updated");
+      return true;
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || error.message);
+      return false;
+    }
+  },
+
+  addSongsToPlaylists: async (songIds, albumIds) => {
+    try {
+      await axiosInstance.post("/admin/songs/playlists", { songIds, albumIds });
+      useMusicStore.getState().fetchAlbums();
+      toast.success(`Added ${songIds.length} song${songIds.length === 1 ? "" : "s"} to ${albumIds.length} playlist${albumIds.length === 1 ? "" : "s"}`);
+      return true;
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || error.message);
+      return false;
     }
   },
 
