@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Plus, Upload, UserRound } from "lucide-react";
+import { Pencil, Plus, Upload, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,9 +13,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { useMusicStore } from "@/stores/useMusicStore";
 import { useFileDrop } from "@/lib/useFileDrop";
+import { Singer } from "@/types";
 
-const AddSingerDialog = () => {
-  const { createSinger } = useMusicStore();
+// no singer = add a new one; with a singer = edit it (photo becomes optional)
+const AddSingerDialog = ({ singer }: { singer?: Singer }) => {
+  const { createSinger, updateSinger } = useMusicStore();
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [name, setName] = useState("");
@@ -32,21 +34,22 @@ const AddSingerDialog = () => {
   // fresh form every time the dialog opens
   const handleOpenChange = (next: boolean) => {
     if (next) {
-      setName("");
+      setName(singer?.name ?? "");
       setPhoto(null);
     }
     setOpen(next);
   };
 
-  const valid = name.trim().length > 0 && photo !== null;
+  const shownImage = previewUrl ?? singer?.imageUrl;
+  const valid = name.trim().length > 0 && (photo !== null || !!singer);
 
   const handleSave = async () => {
-    if (!valid || !photo) return;
+    if (!valid) return;
     setSaving(true);
     const data = new FormData();
     data.append("name", name.trim());
-    data.append("imageFile", photo);
-    const ok = await createSinger(data);
+    if (photo) data.append("imageFile", photo);
+    const ok = singer ? await updateSinger(singer._id, data) : await createSinger(data);
     setSaving(false);
     if (ok) setOpen(false);
   };
@@ -54,15 +57,27 @@ const AddSingerDialog = () => {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button className="bg-emerald-500 text-black hover:bg-emerald-600">
-          <Plus className="mr-2 h-4 w-4" />
-          Add Singer
-        </Button>
+        {singer ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={`Edit ${singer.name}`}
+            title="Edit singer"
+            className="text-zinc-400 hover:bg-zinc-700/50 hover:text-white"
+          >
+            <Pencil className="h-4 w-4" />
+          </Button>
+        ) : (
+          <Button className="bg-emerald-500 text-black hover:bg-emerald-600">
+            <Plus className="mr-2 h-4 w-4" />
+            Add Singer
+          </Button>
+        )}
       </DialogTrigger>
 
       <DialogContent className="max-h-[80vh] overflow-auto border-zinc-700 bg-zinc-900">
         <DialogHeader>
-          <DialogTitle>Add New Singer</DialogTitle>
+          <DialogTitle>{singer ? "Edit Singer" : "Add New Singer"}</DialogTitle>
           <DialogDescription>
             Their songs, playlists and listens are counted automatically from songs credited to this name.
           </DialogDescription>
@@ -82,14 +97,14 @@ const AddSingerDialog = () => {
             type="button"
             onClick={() => fileInputRef.current?.click()}
             {...dropProps}
-            aria-label={photo ? "Change singer photo" : "Upload singer photo"}
+            aria-label={shownImage ? "Change singer photo" : "Upload singer photo"}
             className={`group relative mx-auto flex size-32 items-center justify-center overflow-hidden rounded-full border-2 border-dashed transition-colors ${
               isDragging ? "border-[#6c63ff] bg-[#6c63ff]/10" : "border-zinc-700 bg-zinc-800"
             }`}
           >
-            {previewUrl ? (
+            {shownImage ? (
               <>
-                <img src={previewUrl} alt="" className="size-full object-cover" />
+                <img src={shownImage} alt="" className="size-full object-cover" />
                 <span className="absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                   <Upload className="size-5 text-white" />
                 </span>
@@ -123,7 +138,7 @@ const AddSingerDialog = () => {
             Cancel
           </Button>
           <Button onClick={handleSave} disabled={saving || !valid}>
-            {saving ? "Adding..." : "Add Singer"}
+            {saving ? "Saving..." : singer ? "Save Changes" : "Add Singer"}
           </Button>
         </DialogFooter>
       </DialogContent>

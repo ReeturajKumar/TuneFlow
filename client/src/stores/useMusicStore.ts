@@ -31,6 +31,8 @@ interface MusicStore {
   deleteAlbum: (id: string) => Promise<void>;
   fetchSingers: (opts?: { silent?: boolean }) => Promise<void>;
   createSinger: (data: FormData) => Promise<boolean>;
+  updateSinger: (id: string, data: FormData) => Promise<boolean>;
+  deleteSinger: (id: string) => Promise<void>;
   updateAlbum: (id: string, data: FormData) => Promise<boolean>;
 }
 
@@ -76,6 +78,34 @@ export const useMusicStore = create<MusicStore>((set) => ({
     } catch (error: any) {
       toast.error(error.response?.data?.message || error.message);
       return false;
+    }
+  },
+
+  updateSinger: async (id, data) => {
+    try {
+      const response = await axiosInstance.patch(`/admin/singers/${id}`, data);
+      const singer: Singer = { ...response.data };
+      delete (singer as Partial<Singer> & { songs?: unknown }).songs;
+      set((state) => ({
+        singers: state.singers
+          .map((s) => (s._id === id ? singer : s))
+          .sort((a, b) => a.name.localeCompare(b.name)),
+      }));
+      toast.success(`${singer.name} updated`);
+      return true;
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || error.message);
+      return false;
+    }
+  },
+
+  deleteSinger: async (id) => {
+    try {
+      await axiosInstance.delete(`/admin/singers/${id}`);
+      set((state) => ({ singers: state.singers.filter((s) => s._id !== id) }));
+      toast.success("Singer deleted");
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || error.message);
     }
   },
   stats: {

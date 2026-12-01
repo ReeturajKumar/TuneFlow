@@ -1,12 +1,13 @@
 import { useEffect } from "react";
-import { Headphones, ListMusic, Mic2, Music } from "lucide-react";
+import { Headphones, ListMusic, Mic2, Music, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useMusicStore } from "@/stores/useMusicStore";
 import AddSingerDialog from "./AddSingerDialog";
 
 const SingersTabContent = () => {
-  const { singers, singersLoading, fetchSingers } = useMusicStore();
+  const { singers, singersLoading, fetchSingers, deleteSinger } = useMusicStore();
 
   useEffect(() => {
     fetchSingers();
@@ -45,6 +46,7 @@ const SingersTabContent = () => {
                 <TableHead>Songs</TableHead>
                 <TableHead>Playlists</TableHead>
                 <TableHead>Total Listens</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -71,6 +73,22 @@ const SingersTabContent = () => {
                       <Headphones className="h-4 w-4" />
                       {singer.totalPlays.toLocaleString()}
                     </span>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex justify-end gap-2">
+                      <AddSingerDialog singer={singer} />
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label={`Delete ${singer.name}`}
+                        title="Delete singer"
+                        // songs stay; only the singer profile is removed
+                        onClick={() => confirm(`Delete ${singer.name}? Their songs are kept.`) && deleteSinger(singer._id)}
+                        className="text-red-400 hover:bg-red-400/10 hover:text-red-300"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}
