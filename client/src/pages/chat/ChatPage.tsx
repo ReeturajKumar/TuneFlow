@@ -2,7 +2,6 @@
 import { useChatStore } from "@/stores/useChatStore";
 import { useUser } from "@clerk/clerk-react";
 import { useEffect } from "react";
-import logo from "../../../public/logo.png";
 import UsersList from "./components/UsersList";
 import ChatHeader from './components/ChatHeader'
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -96,7 +95,7 @@ export default ChatPage;
 
 const NoConversationPlaceholder = () => (
 	<div className='flex flex-col items-center justify-center h-full space-y-6'>
-		<img src={logo} alt='Spotify' className='size-16 animate-bounce' />
+		<img src="/logo.png" alt='' className='size-16 animate-bounce' />
 		<div className='text-center'>
 			<h3 className='text-zinc-300 text-lg font-medium mb-1'>No conversation selected</h3>
 			<p className='text-zinc-500 text-sm'>Choose a friend to start chatting</p>

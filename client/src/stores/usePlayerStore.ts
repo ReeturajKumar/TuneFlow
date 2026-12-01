@@ -8,7 +8,7 @@ const emitActivity = (activity: string) => {
   if (socket.connected) socket.emit("update_activity", { activity });
 };
 
-export type RepeatMode = "off" | "all" | "one";
+type RepeatMode = "off" | "all" | "one";
 
 interface PlayerStore {
   currentSong: Song | null;

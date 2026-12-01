@@ -18,12 +18,6 @@ npm install --prefix server
 npm install --prefix client
 ```
 
-Optional sample data (uses files in `client/public`):
-
-```bash
-npm run seed:album --prefix server
-```
-
 ## Run (development)
 
 ```bash

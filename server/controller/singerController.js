@@ -7,7 +7,7 @@ import { artistEntryPattern } from "../lib/regex.js";
 
 // Stats are computed from songs/albums on every request, so they are always current:
 // a singer's songs are the songs whose artist list names them (lead or featured).
-export const getSingerStats = async (singer) => {
+const getSingerStats = async (singer) => {
   const pattern = artistEntryPattern(singer.name);
   const songs = await Song.find({ artist: pattern })
     .select("title artist imageUrl duration plays albumId")

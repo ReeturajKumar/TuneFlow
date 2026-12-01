@@ -4,9 +4,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "nodemon index.js",
-    "start": "node index.js",
-    "seed:songs": "node seeds/songs.js",
-    "seed:album": "node seeds/album.js"
+    "start": "node index.js"
   },
   "keywords": [],
   "type": "module",

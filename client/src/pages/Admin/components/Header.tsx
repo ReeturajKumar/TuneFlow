@@ -1,6 +1,5 @@
 import { UserButton } from "@clerk/clerk-react"
 import { Link } from 'react-router-dom';
-import logo from "../../../../public/logo.png"
 
 
 const Header = () => {
@@ -8,7 +7,7 @@ const Header = () => {
     <div className='flex items-center justify-between'>
 			<div className='flex items-center gap-3 mb-8'>
 				<Link to='/' className='rounded-lg'>
-					<img src={logo} className='size-10 text-black' />
+					<img src="/logo.png" alt='TuneFlow home' className='size-10' />
 				</Link>
 				<div>
 					<h1 className='text-3xl font-bold'>Music Manager</h1>

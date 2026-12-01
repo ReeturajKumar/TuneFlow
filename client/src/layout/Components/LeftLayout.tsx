@@ -5,7 +5,6 @@ import { SignedIn } from "@clerk/clerk-react";
 import { useMusicStore } from "@/stores/useMusicStore";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { cn } from "@/lib/utils";
-import logo from "../../../public/logo.png";
 
 const itemClass = (isActive: boolean) =>
   cn(
@@ -30,7 +29,7 @@ const LeftLayout = () => {
   return (
     <nav className="flex h-full w-16 shrink-0 flex-col items-center gap-2 py-4" aria-label="Main">
       <NavLink to="/" title="TuneFlow" aria-label="TuneFlow home" className="mb-3">
-        <img src={logo} alt="" className="size-8" />
+        <img src="/logo.png" alt="" className="size-8" />
       </NavLink>
 
       <NavItem to="/" label="Home" icon={HomeIcon} />
