@@ -21,6 +21,12 @@ const songSchema = new mongoose.Schema({
     type: Number,
     required: true,
   },
+  // listen count, incremented by POST /songs/:id/play
+  plays: {
+    type: Number,
+    default: 0,
+    min: 0,
+  },
   genre: {
     type: String,
     trim: true,

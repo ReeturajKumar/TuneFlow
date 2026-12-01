@@ -8,12 +8,26 @@ const emitActivity = (activity: string) => {
   if (socket.connected) socket.emit("update_activity", { activity });
 };
 
+export type RepeatMode = "off" | "all" | "one";
+
 interface PlayerStore {
   currentSong: Song | null;
   isPlaying: boolean;
   queue: Song[];
   currentIndex: number;
   recentSongs: Song[];
+  shuffle: boolean;
+  repeat: RepeatMode;
+  volume: number; // 0-100
+  muted: boolean;
+  // bumped to make the audio element jump back to 0:00 and play
+  restartKey: number;
+
+  toggleShuffle: () => void;
+  cycleRepeat: () => void;
+  setVolume: (volume: number) => void;
+  toggleMute: () => void;
+  restart: () => void;
 
   addRecent: (song: Song) => void;
   initialQueue: (songs: Song[]) => void;
@@ -30,6 +44,22 @@ export const usePlayerStore = create<PlayerStore>()(persist((set, get) => ({
   queue: [],
   currentIndex: -1,
   recentSongs: [],
+  shuffle: false,
+  repeat: "off",
+  volume: 75,
+  muted: false,
+  restartKey: 0,
+
+  toggleShuffle: () => set({ shuffle: !get().shuffle }),
+  // off -> repeat all -> repeat one -> off
+  cycleRepeat: () => set({ repeat: get().repeat === "off" ? "all" : get().repeat === "all" ? "one" : "off" }),
+  setVolume: (volume) => set({ volume: Math.max(0, Math.min(100, volume)), muted: volume === 0 }),
+  toggleMute: () => {
+    const { muted, volume } = get();
+    // unmuting at 0 would stay silent, so bring it back to a sensible level
+    set(muted || volume === 0 ? { muted: false, volume: volume || 50 } : { muted: true });
+  },
+  restart: () => set({ restartKey: get().restartKey + 1, isPlaying: true }),
 
   // newest first, no duplicates, capped at 20
   addRecent: (song) => {
@@ -83,25 +113,41 @@ export const usePlayerStore = create<PlayerStore>()(persist((set, get) => ({
     });
   },
   playNext: () => {
-    const { currentIndex, queue } = get();
-    const nextIndex = currentIndex + 1;
+    const { currentIndex, queue, shuffle, repeat, currentSong } = get();
+    if (queue.length === 0) return;
 
-    if (nextIndex < queue.length) {
-      const nextSong = queue[nextIndex];
-
-      emitActivity(`Playing ${nextSong.title} by ${nextSong.artist}`);
-
-      set({
-        currentSong: nextSong,
-        currentIndex: nextIndex,
-        isPlaying: true,
-      });
-    } else {
-      set({
-        isPlaying: false,
-      });
-      emitActivity("Idle");
+    let nextIndex = currentIndex + 1;
+    if (shuffle && queue.length > 1) {
+      // random song, never the one that's playing
+      do {
+        nextIndex = Math.floor(Math.random() * queue.length);
+      } while (nextIndex === currentIndex);
     }
+
+    if (nextIndex >= queue.length) {
+      if (repeat !== "all") {
+        set({ isPlaying: false });
+        emitActivity("Idle");
+        return;
+      }
+      nextIndex = 0; // repeat all: wrap around
+    }
+
+    const nextSong = queue[nextIndex];
+    emitActivity(`Playing ${nextSong.title} by ${nextSong.artist}`);
+
+    // same song again (e.g. a one-song queue on repeat all): restart it
+    if (nextSong._id === currentSong?._id) {
+      set({ currentIndex: nextIndex });
+      get().restart();
+      return;
+    }
+
+    set({
+      currentSong: nextSong,
+      currentIndex: nextIndex,
+      isPlaying: true,
+    });
   },
   playPrevious: () => {
     const { currentIndex, queue } = get();
@@ -127,6 +173,12 @@ export const usePlayerStore = create<PlayerStore>()(persist((set, get) => ({
   },
 }), {
   name: "tuneflow-player",
-  // only history survives a reload; playback state starts fresh
-  partialize: (state) => ({ recentSongs: state.recentSongs }),
+  // history and player preferences survive a reload; playback itself starts fresh
+  partialize: (state) => ({
+    recentSongs: state.recentSongs,
+    shuffle: state.shuffle,
+    repeat: state.repeat,
+    volume: state.volume,
+    muted: state.muted,
+  }),
 }));

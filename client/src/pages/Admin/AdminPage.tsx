@@ -2,10 +2,11 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import Header from "./components/Header";
 import DashboardStats from "./components/DashboardStats";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Album, Music } from "lucide-react";
+import { Album, Mic2, Music } from "lucide-react";
 import { TabsContent } from "@radix-ui/react-tabs";
 import SongsTabContent from "./components/SongsTabContent";
 import AlbumTabContent from "./components/AlbumTabContent";
+import SingersTabContent from "./components/SingersTabContent";
 import { useEffect } from "react";
 import { useMusicStore } from "@/stores/useMusicStore";
 
@@ -36,6 +37,9 @@ const AdminPage = () => {
         <TabsTrigger  value="albums" className="data-[state=active]:bg-zinc-700 w-full ">
           <Album className="mr-2 size-4" /> Albums
         </TabsTrigger>
+        <TabsTrigger  value="singers" className="data-[state=active]:bg-zinc-700 w-full ">
+          <Mic2 className="mr-2 size-4" /> Singers
+        </TabsTrigger>
       </TabsList>
 
       <TabsContent value="songs">
@@ -44,6 +48,10 @@ const AdminPage = () => {
 
       <TabsContent value="albums">
         <AlbumTabContent/>
+      </TabsContent>
+
+      <TabsContent value="singers">
+        <SingersTabContent/>
       </TabsContent>
     </Tabs>
   </div>

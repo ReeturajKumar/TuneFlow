@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { axiosInstance } from "@/lib/axios";
-import { Album, Song, Stats } from "@/types";
+import { Album, Singer, Song, Stats } from "@/types";
 import { create } from "zustand";
 import toast from 'react-hot-toast';
 
@@ -14,6 +14,8 @@ interface MusicStore {
   madeForYouSongs: Song[];
   trendingSongs: Song[];
   stats: Stats;
+  singers: Singer[];
+  singersLoading: boolean;
   genres: string[];
 
   fetchAlbums: () => Promise<void>;
@@ -27,6 +29,9 @@ interface MusicStore {
   updateSongGenre: (id: string, genre: string) => Promise<void>;
   deleteSong: (id: string) => Promise<void>;
   deleteAlbum: (id: string) => Promise<void>;
+  fetchSingers: (opts?: { silent?: boolean }) => Promise<void>;
+  createSinger: (data: FormData) => Promise<boolean>;
+  updateAlbum: (id: string, data: FormData) => Promise<boolean>;
 }
 
 export const useMusicStore = create<MusicStore>((set) => ({
@@ -39,6 +44,40 @@ export const useMusicStore = create<MusicStore>((set) => ({
   featuredSongs: [],
   trendingSongs: [],
   genres: [],
+  singers: [],
+  // own flag: the shared isLoading would flash skeletons elsewhere on the page
+  singersLoading: false,
+
+  // silent: on public pages a failure just hides the singers row instead of showing a toast
+  fetchSingers: async (opts) => {
+    set({ singersLoading: true });
+    try {
+      const response = await axiosInstance.get("/singers");
+      set({ singers: response.data });
+    } catch (error: any) {
+      if (!opts?.silent) toast.error(error.response?.data?.message || error.message);
+    } finally {
+      set({ singersLoading: false });
+    }
+  },
+
+  // returns true on success so the dialog knows to close
+  createSinger: async (data) => {
+    try {
+      const response = await axiosInstance.post("/admin/singers", data);
+      // the list view shows counts only, so drop the per-song detail
+      const singer: Singer = { ...response.data };
+      delete (singer as Partial<Singer> & { songs?: unknown }).songs;
+      set((state) => ({
+        singers: [...state.singers, singer].sort((a, b) => a.name.localeCompare(b.name)),
+      }));
+      toast.success(`${singer.name} added`);
+      return true;
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || error.message);
+      return false;
+    }
+  },
   stats: {
     totalSongs:0,
     totalAlbums:0,
@@ -58,6 +97,24 @@ export const useMusicStore = create<MusicStore>((set) => ({
       toast.error(error.response?.data?.message || error.message);
     } finally {
       set({ isLoading: false });
+    }
+  },
+
+  // returns true on success so the dialog knows to close
+  updateAlbum: async (id, data) => {
+    try {
+      const response = await axiosInstance.patch(`/admin/albums/${id}`, data);
+      const updated = response.data;
+      set((state) => ({
+        // keep song list (the list endpoint returns ids; the album page has full songs)
+        albums: state.albums.map((a) => (a._id === id ? { ...updated, songs: a.songs } : a)),
+        currentAlbum: state.currentAlbum?._id === id ? { ...updated, songs: state.currentAlbum.songs } : state.currentAlbum,
+      }));
+      toast.success("Album updated");
+      return true;
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || error.message);
+      return false;
     }
   },
 

@@ -113,6 +113,49 @@ export const createAlbum = async (req, res, next) => {
 	}
 };
 
+// update title / artist / release year, and optionally replace the cover
+export const updateAlbum = async (req, res, next) => {
+	try {
+		const album = await Album.findById(req.params.id);
+		if (!album) {
+			return res.status(404).json({ message: "Album not found" });
+		}
+
+		const { title, artist, releaseYear } = req.body;
+		if (title !== undefined) {
+			if (!String(title).trim()) return res.status(400).json({ message: "Title is required" });
+			album.title = String(title).trim();
+		}
+		if (artist !== undefined) {
+			if (!String(artist).trim()) return res.status(400).json({ message: "Artist is required" });
+			album.artist = String(artist).trim();
+		}
+		if (releaseYear !== undefined) {
+			const year = Number(releaseYear);
+			const maxYear = new Date().getFullYear() + 1;
+			if (!Number.isInteger(year) || year < 1900 || year > maxYear) {
+				return res.status(400).json({ message: `Release year must be between 1900 and ${maxYear}` });
+			}
+			album.releaseYear = year;
+		}
+
+		const oldImageUrl = album.imageUrl;
+		if (req.files?.imageFile) {
+			album.imageUrl = await uploadToS3(req.files.imageFile, "albums");
+		}
+
+		await album.save();
+
+		// remove the replaced cover only after the new one is saved
+		if (album.imageUrl !== oldImageUrl) await deleteFromS3(oldImageUrl);
+
+		res.status(200).json(album);
+	} catch (error) {
+		console.log("Error in updateAlbum", error);
+		next(error);
+	}
+};
+
 export const deleteAlbum = async (req, res, next) => {
 	try {
 		const { id } = req.params;

@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { axiosInstance } from "@/lib/axios";
 import { useMusicStore } from "@/stores/useMusicStore";
+import { useFileDrop } from "@/lib/useFileDrop";
 import { Plus, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import toast from "react-hot-toast";
@@ -45,6 +46,7 @@ const AddSongDialog = () => {
 
 	const audioInputRef = useRef<HTMLInputElement>(null);
 	const imageInputRef = useRef<HTMLInputElement>(null);
+	const { isDragging, dropProps } = useFileDrop((image) => setFiles((prev) => ({ ...prev, image })));
 
 	const handleSubmit = async () => {
 		setIsLoading(true);
@@ -131,8 +133,11 @@ const AddSongDialog = () => {
 
 					{/* image upload area */}
 					<div
-						className='flex items-center justify-center p-6 border-2 border-dashed border-zinc-700 rounded-lg cursor-pointer'
+						className={`flex items-center justify-center p-6 border-2 border-dashed rounded-lg cursor-pointer transition-colors ${
+							isDragging ? "border-[#6c63ff] bg-[#6c63ff]/10" : "border-zinc-700"
+						}`}
 						onClick={() => imageInputRef.current?.click()}
+						{...dropProps}
 					>
 						<div className='text-center'>
 							{files.image ? (
@@ -145,7 +150,7 @@ const AddSongDialog = () => {
 									<div className='p-3 bg-zinc-800 rounded-full inline-block mb-2'>
 										<Upload className='h-6 w-6 text-zinc-400' />
 									</div>
-									<div className='text-sm text-zinc-400 mb-2'>Upload artwork</div>
+									<div className='text-sm text-zinc-400 mb-2'>{isDragging ? "Drop image here" : "Drag & drop or upload artwork"}</div>
 									<Button variant='outline' size='sm' className='text-xs'>
 										Choose File
 									</Button>

@@ -1,4 +1,6 @@
+import mongoose from "mongoose";
 import { Song } from "./../models/songsModel.js";
+import { escapeRegex } from "../lib/regex.js";
 
 // getting all songs
 export const getAllSongs = async (req, res, next) => {
@@ -13,7 +15,8 @@ export const getAllSongs = async (req, res, next) => {
 // getting featured songs
 export const getFeaturedSongs = async (req, res, next) => {
   try {
-    const songs = await Song.aggregate([{ $sample: { size: 6 }},
+    // 8 = two full rows of 4 on the Home grid
+    const songs = await Song.aggregate([{ $sample: { size: 8 }},
     {
       $project: {
         _id: 1,
@@ -32,9 +35,10 @@ export const getFeaturedSongs = async (req, res, next) => {
 };
 
 // getting made for you songs
+// 18 = up to three pages of 6 for the Home grid arrows
 export const getMadeForYouSongs = async (req, res, next) => {
   try {
-    const songs = await Song.aggregate([{ $sample: { size: 6 }},
+    const songs = await Song.aggregate([{ $sample: { size: 18 }},
     {
       $project: {
         _id: 1,
@@ -53,9 +57,10 @@ export const getMadeForYouSongs = async (req, res, next) => {
 };
 
 // getting trending songs
+// 18 = up to three pages of 6 for the Home grid arrows
 export const getTrendingSongs = async (req, res, next) => {
   try {
-    const songs = await Song.aggregate([{ $sample: { size: 6 }},
+    const songs = await Song.aggregate([{ $sample: { size: 18 }},
     {
       $project: {
         _id: 1,
@@ -80,7 +85,7 @@ export const searchSongs = async (req, res, next) => {
     if (!q) return res.status(200).json([]);
 
     // escape user input so it is matched literally
-    const pattern = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+    const pattern = new RegExp(escapeRegex(q), "i");
     const songs = await Song.find({ $or: [{ title: pattern }, { artist: pattern }, { genre: pattern }] })
       .sort({ createdAt: -1 })
       .limit(30);
@@ -100,6 +105,18 @@ export const getGenres = async (req, res, next) => {
       { $limit: 20 },
     ]);
     res.status(200).json(rows.map((r) => r._id));
+  } catch (error) {
+    next(error);
+  }
+};
+
+// POST /api/v1/songs/:id/play  - count one listen
+export const recordPlay = async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ message: "Song not found" });
+    const song = await Song.findByIdAndUpdate(req.params.id, { $inc: { plays: 1 } }, { new: true }).select("plays");
+    if (!song) return res.status(404).json({ message: "Song not found" });
+    res.status(200).json({ plays: song.plays });
   } catch (error) {
     next(error);
   }

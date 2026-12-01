@@ -15,7 +15,9 @@ interface AuthStore {
 
 export const useAuthStore = create<AuthStore>((set) => ({
   isAdmin: false,
-  isLoading: false,
+  // true until the first admin check (or reset when signed out) finishes,
+  // so the admin page doesn't flash "Unauthorized" on reload
+  isLoading: true,
   error: null,
 
 

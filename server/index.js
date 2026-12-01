@@ -6,6 +6,7 @@ import authRoutes from "./routes/authRoute.js"
 import songRoutes from "./routes/songsRoute.js"
 import albumRoutes from "./routes/albumsRoute.js"
 import statsRoutes from "./routes/statsRoute.js"
+import singerRoutes from "./routes/singerRoute.js"
 import { connectDB } from "./lib/db.js"
 import { clerkMiddleware } from '@clerk/express'
 import fileUpload from "express-fileupload"
@@ -75,6 +76,7 @@ app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/songs", songRoutes);
 app.use("/api/v1/albums", albumRoutes);
 app.use("/api/v1/stats", statsRoutes);
+app.use("/api/v1/singers", singerRoutes);
 
 
 

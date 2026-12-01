@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import AlbumGrid from "@/components/AlbumGrid";
 import SectionGrid from "@/pages/Home/components/SectionGrid";
+import SectionHeader from "@/components/SectionHeader";
 import { axiosInstance } from "@/lib/axios";
 import { useMusicStore } from "@/stores/useMusicStore";
 import { Song } from "@/types";
@@ -51,9 +52,9 @@ const SearchPage = () => {
     : [];
 
   return (
-    <main className="h-full overflow-hidden rounded-md bg-gradient-to-b from-zinc-800 to-zinc-900">
+    <main className="h-full overflow-hidden">
       <ScrollArea className="h-[calc(100vh-180px)]">
-        <div className="space-y-8 p-6 sm:p-8">
+        <div className="space-y-8 px-1 py-3">
           {q && <h1 className="text-3xl font-bold">Results for “{query.trim()}”</h1>}
           {!q ? (
             <div className="flex flex-col items-center gap-3 py-16 text-center text-zinc-400">
@@ -62,10 +63,10 @@ const SearchPage = () => {
             </div>
           ) : (
             <>
-              {(loading || songs.length > 0) && <SectionGrid title="Songs" songs={songs} isLoading={loading} />}
+              {(loading || songs.length > 0) && <SectionGrid title="Songs" subtitle="Tracks matching your search" songs={songs} isLoading={loading} />}
               {matchedAlbums.length > 0 && (
-                <section>
-                  <h2 className="mb-4 text-xl font-bold sm:text-2xl">Albums</h2>
+                <section aria-labelledby="search-albums-heading">
+                  <SectionHeader id="search-albums-heading" title="Albums" subtitle="Playlists matching your search" />
                   <AlbumGrid albums={matchedAlbums} />
                 </section>
               )}

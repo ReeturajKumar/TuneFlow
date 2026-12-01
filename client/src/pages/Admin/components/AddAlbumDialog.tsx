@@ -7,6 +7,7 @@ import { Plus, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useMusicStore } from "@/stores/useMusicStore";
+import { useFileDrop } from "@/lib/useFileDrop";
 
 const AddAlbumDialog = () => {
   const { fetchAlbums, fetchStats } = useMusicStore();
@@ -21,6 +22,7 @@ const AddAlbumDialog = () => {
   });
 
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const { isDragging, dropProps } = useFileDrop(setImageFile);
 
   const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -90,15 +92,18 @@ const AddAlbumDialog = () => {
 
           {/* Image Upload Area */}
           <div
-            className="flex items-center justify-center p-6 border-2 border-dashed border-zinc-700 rounded-lg cursor-pointer"
+            className={`flex items-center justify-center p-6 border-2 border-dashed rounded-lg cursor-pointer transition-colors ${
+              isDragging ? "border-[#6c63ff] bg-[#6c63ff]/10" : "border-zinc-700"
+            }`}
             onClick={() => fileInputRef.current?.click()}
+            {...dropProps}
           >
             <div className="text-center">
               <div className="p-3 bg-zinc-800 rounded-full inline-block mb-2">
                 <Upload className="h-6 w-6 text-zinc-400" />
               </div>
               <div className="text-sm text-zinc-400 mb-2">
-                {imageFile ? imageFile.name : "Upload Album Cover"}
+                {isDragging ? "Drop image here" : imageFile ? imageFile.name : "Drag & drop or upload album cover"}
               </div>
               <Button variant="outline" size="sm" className="text-xs">
                 Choose File

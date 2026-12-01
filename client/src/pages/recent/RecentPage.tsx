@@ -8,9 +8,9 @@ const RecentPage = () => {
   const { recentSongs } = usePlayerStore();
 
   return (
-    <main className="h-full overflow-hidden rounded-md bg-gradient-to-b from-zinc-800 to-zinc-900">
+    <main className="h-full overflow-hidden">
       <ScrollArea className="h-[calc(100vh-180px)]">
-        <div className="p-6 sm:p-8">
+        <div className="px-1 py-3">
           <div className="mb-6 flex items-center justify-between gap-4">
             <h1 className="text-3xl font-bold">Recently Played</h1>
             {recentSongs.length > 0 && (

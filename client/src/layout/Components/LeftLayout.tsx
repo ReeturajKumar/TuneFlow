@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { NavLink } from "react-router-dom";
-import { History, HomeIcon, LayoutDashboardIcon, Library, MessageCircle, Search, type LucideIcon } from "lucide-react";
+import { History, HomeIcon, LayoutDashboardIcon, Library, MessageCircle, type LucideIcon } from "lucide-react";
 import { SignedIn } from "@clerk/clerk-react";
 import { useMusicStore } from "@/stores/useMusicStore";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -34,7 +34,6 @@ const LeftLayout = () => {
       </NavLink>
 
       <NavItem to="/" label="Home" icon={HomeIcon} />
-      <NavItem to="/search" label="Search" icon={Search} />
       <NavItem to="/library" label="Your Library" icon={Library} />
       <NavItem to="/recent" label="Recently played" icon={History} />
 

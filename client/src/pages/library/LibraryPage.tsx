@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import AlbumGrid from "@/components/AlbumGrid";
-import SectionGridSkelton from "@/pages/Home/components/SectionGridSkelton";
+import SectionHeader from "@/components/SectionHeader";
 import { useMusicStore } from "@/stores/useMusicStore";
 
 const LibraryPage = () => {
@@ -12,18 +12,23 @@ const LibraryPage = () => {
   }, [fetchAlbums]);
 
   return (
-    <main className="h-full overflow-hidden rounded-md bg-gradient-to-b from-zinc-800 to-zinc-900">
+    <main className="h-full overflow-hidden">
       <ScrollArea className="h-[calc(100vh-180px)]">
-        <div className="p-6 sm:p-8">
-          <h1 className="mb-6 text-3xl font-bold">Your Library</h1>
+        <section className="px-1 py-3" aria-labelledby="library-heading">
+          <SectionHeader id="library-heading" title="Your Library" subtitle="All your playlists in one place" />
           {isLoading && albums.length === 0 ? (
-            <SectionGridSkelton />
+            // placeholders shaped like the playlist cards
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(144px,1fr))] gap-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="h-52 animate-pulse rounded-3xl bg-zinc-800 sm:h-56" />
+              ))}
+            </div>
           ) : albums.length > 0 ? (
             <AlbumGrid albums={albums} />
           ) : (
             <p className="text-zinc-400">No albums yet.</p>
           )}
-        </div>
+        </section>
       </ScrollArea>
     </main>
   );

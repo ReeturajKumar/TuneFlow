@@ -7,6 +7,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useChatStore } from "@/stores/useChatStore";
 import { cn } from "@/lib/utils";
 import { User } from "@/types";
+import Equalizer from "@/components/Equalizer";
 
 // activity strings look like "Playing <title> by <artist>"; anything else is not playing
 const parseActivity = (activity?: string) => {
@@ -17,18 +18,6 @@ const parseActivity = (activity?: string) => {
 };
 
 type Friend = User & { online: boolean; playing: ReturnType<typeof parseActivity> };
-
-const Equalizer = () => (
-  <div className="flex h-3.5 items-end gap-[2px]" aria-hidden="true">
-    {[0, 0.2, 0.4].map((delay) => (
-      <span
-        key={delay}
-        className="h-full w-[3px] origin-bottom scale-y-50 rounded-full bg-[#8b84ff] motion-safe:animate-equalize"
-        style={{ animationDelay: `${delay}s` }}
-      />
-    ))}
-  </div>
-);
 
 const StatusDot = ({ online }: { online: boolean }) => (
   <span
@@ -64,7 +53,7 @@ const ListeningRow = ({ f }: { f: Friend }) => (
         {f.playing?.artist ? `${f.playing.artist} - ${f.playing.title}` : f.playing?.title}
       </p>
     </div>
-    <Equalizer />
+    <Equalizer className="text-[#8b84ff]" />
   </li>
 );
 

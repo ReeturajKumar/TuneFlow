@@ -15,7 +15,9 @@ const ScrollArea = React.forwardRef<
     <ScrollAreaPrimitive.Viewport className="h-full w-full rounded-[inherit]">
       {children}
     </ScrollAreaPrimitive.Viewport>
-    <ScrollBar />
+    {/* Radix only enables scrolling while a scrollbar is mounted, so keep one
+        but make it invisible and zero-width: no visible bar by design. */}
+    <ScrollBar className="w-0 border-0 p-0 opacity-0" />
     <ScrollAreaPrimitive.Corner />
   </ScrollAreaPrimitive.Root>
 ))

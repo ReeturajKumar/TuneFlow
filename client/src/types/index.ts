@@ -4,6 +4,7 @@ export interface Song {
 	artist: string;
 	albumId: string | null;
 	genre?: string;
+	plays?: number;
 	imageUrl: string;
 	audioUrl: string;
 	duration: number;
@@ -18,6 +19,16 @@ export interface Album {
 	imageUrl: string;
 	releaseYear: number;
 	songs: Song[];
+}
+
+export interface Singer {
+	_id: string;
+	name: string;
+	imageUrl: string;
+	songCount: number;
+	playlistCount: number;
+	totalPlays: number;
+	createdAt: string;
 }
 
 export interface Stats {
