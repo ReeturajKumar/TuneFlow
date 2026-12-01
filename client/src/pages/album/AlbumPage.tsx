@@ -45,7 +45,7 @@ const AlbumPage = () => {
     <div className="h-full">
       <ScrollArea className="h-full rounded-md">
         {/* Main content */}
-        <div className="relative min-h-screen">
+        <div className="relative min-h-full">
           <div
             className="absolute inset-0 bg-gradient-to-b from-[#5038a0]/80 via-zinc-900/80 to-zinc-900 pointer-events-none"
             aria-hidden="true"
@@ -54,15 +54,15 @@ const AlbumPage = () => {
           {/* Content */}
           <div className="relative z-10">
             {/* Title and image */}
-            <div className="flex flex-col sm:flex-row p-6 gap-6 pb-8">
+            <div className="flex flex-col gap-4 p-4 pb-6 sm:flex-row sm:gap-6 sm:p-6 sm:pb-8">
               <img
                 src={currentAlbum?.imageUrl}
                 alt={currentAlbum?.title}
-                className="w-[180px] h-[180px] sm:w-[250px] sm:h-[250px] shadow-xl rounded mx-auto sm:mx-0"
+                className="mx-auto size-40 rounded object-cover shadow-xl sm:mx-0 sm:size-52 lg:size-60"
               />
               <div className="flex flex-col justify-end mt-4 sm:mt-0">
                 <p className="text-sm font-medium text-white">Album</p>
-                <h1 className="text-3xl sm:text-7xl font-bold my-4 text-white">
+                <h1 className="my-2 break-words text-2xl font-bold text-white sm:my-4 sm:text-4xl lg:text-6xl">
                   {currentAlbum?.title}
                 </h1>
                 <div className="flex items-center gap-2 text-xs sm:text-sm text-zinc-100">
@@ -93,25 +93,25 @@ const AlbumPage = () => {
             {/* List of Songs */}
             <div className="bg-black/20 backdrop-blur-sm">
               {/* Song List Header */}
-              <div className="grid grid-cols-[40px_4fr_2fr_1fr] gap-4 px-6 py-2 text-xs sm:text-sm text-zinc-400 border-b border-white/5">
+              <div className="grid grid-cols-[20px_1fr_auto] gap-3 border-b border-white/5 px-4 py-2 text-xs text-zinc-400 sm:grid-cols-[20px_4fr_2fr_1fr] sm:gap-4 sm:px-6 sm:text-sm">
                 <div>#</div>
                 <div>Title</div>
-                <div>Released Date</div>
+                <div className="hidden sm:block">Released Date</div>
                 <div>
                   <Clock className="w-4 h-4" />
                 </div>
               </div>
 
               {/* List of songs */}
-              <div className="px-6">
-                <div className="space-y-2 py-4">
+              <div className="px-2 sm:px-6">
+                <div className="space-y-1 py-3 sm:space-y-2 sm:py-4">
                   {currentAlbum?.songs.map((song, index) => {
                     const isCurrentSong = currentSong?._id === song._id;
                     return (
                       <div
                         key={song._id}
                         onClick={() => handlePlaySong(index)}
-                        className={`grid grid-cols-[16px_4fr_2fr_1fr] gap-4 px-4 py-2 text-xs sm:text-sm text-zinc-400 hover:bg-white/5 rounded-md group cursor-pointer`}
+                        className={`group grid cursor-pointer grid-cols-[20px_1fr_auto] gap-3 rounded-md px-2 py-2 text-xs text-zinc-400 hover:bg-white/5 sm:grid-cols-[20px_4fr_2fr_1fr] sm:gap-4 sm:px-4 sm:text-sm`}
                       >
                         <div className="flex items-center justify-center text-center">
                           {isCurrentSong && isPlaying ? (
@@ -126,20 +126,20 @@ const AlbumPage = () => {
                           )}
                         </div>
 
-                        <div className="flex items-center gap-3">
+                        <div className="flex min-w-0 items-center gap-3">
                           <img
                             src={song.imageUrl}
                             alt={`Cover art for ${song.title}`}
-                            className="w-8 h-8 sm:w-10 sm:h-10 rounded-md"
+                            className="size-8 shrink-0 rounded-md object-cover sm:size-10"
                           />
 
-                          <div>
-                            <div className="font-medium text-white">{song.title}</div>
-                            <div className="text-zinc-400 text-xs sm:text-sm">{song.artist}</div>
+                          <div className="min-w-0">
+                            <div className="truncate font-medium text-white">{song.title}</div>
+                            <div className="truncate text-xs text-zinc-400 sm:text-sm">{song.artist}</div>
                           </div>
                         </div>
 
-                        <div className="flex items-center text-xs sm:text-sm">{song.createdAt.split("T")[0]}</div>
+                        <div className="hidden items-center text-xs sm:flex sm:text-sm">{song.createdAt.split("T")[0]}</div>
                         <div className="flex items-center text-xs sm:text-sm">{formateDuration(song.duration)}</div>
                       </div>
                     );

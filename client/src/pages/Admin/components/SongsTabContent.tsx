@@ -8,7 +8,7 @@ const SongsTabContent = () => {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <CardTitle className="flex items-center gap-2">
               <Music className="size-5 text-bg-gradient-to-b from-[#6c63ff] via-[#2c2b8e] to-[#2c2b8e] bg-clip-text text-transparent"/>

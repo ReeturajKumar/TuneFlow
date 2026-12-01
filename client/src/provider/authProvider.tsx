@@ -7,9 +7,9 @@ import { useChatStore } from "@/stores/useChatStore";
 // Shown only while Clerk works out who is signed in (usually a moment):
 // the app's shape in grey placeholders, matching the page skeletons that follow.
 const AppSkeleton = () => (
-  <div className="flex h-screen flex-col bg-black p-2" aria-busy="true" aria-label="Loading TuneFlow">
+  <div className="flex h-dvh flex-col bg-black p-2" aria-busy="true" aria-label="Loading TuneFlow">
     <div className="flex flex-1 gap-2 overflow-hidden motion-safe:animate-pulse">
-      <div className="flex w-14 flex-col items-center gap-4 py-2">
+      <div className="hidden w-14 flex-col items-center gap-4 py-2 md:flex">
         {Array.from({ length: 5 }).map((_, i) => (
           <div key={i} className="size-9 rounded-xl bg-zinc-900" />
         ))}

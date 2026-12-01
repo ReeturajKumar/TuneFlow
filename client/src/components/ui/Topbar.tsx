@@ -36,9 +36,13 @@ const Topbar = () => {
   const friendOnline = users.some((u) => onlineUsers.has(u.clerkId));
 
   return (
-    <header className="flex items-center gap-3 py-2 pr-2">
+    <header className="flex items-center gap-2 px-2 py-2 md:gap-3 md:pl-0">
+      {/* phones: logo here, since the side rail is hidden */}
+      <Link to="/" aria-label="TuneFlow home" className="shrink-0 md:hidden">
+        <img src="/logo.png" alt="" className="size-8" />
+      </Link>
       {/* Search pill */}
-      <div className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900 pl-4 pr-1.5">
+      <div className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900 pl-3.5 pr-1.5 md:h-11 md:pl-4">
         <Search className="size-4 shrink-0 text-zinc-400" aria-hidden="true" />
         <input
           value={query}
@@ -68,7 +72,7 @@ const Topbar = () => {
 
       {/* Quick actions */}
       <SignedIn>
-        <div className="flex h-11 shrink-0 items-center gap-0.5 rounded-full border border-zinc-800 bg-zinc-900 px-1">
+        <div className="hidden h-11 shrink-0 items-center gap-0.5 rounded-full border border-zinc-800 bg-zinc-900 px-1 md:flex">
           {isAdmin && (
             <Link to="/admin-panel" className={iconBtn} title="Admin dashboard" aria-label="Admin dashboard">
               <ShieldCheck className="size-[18px]" />
@@ -85,13 +89,13 @@ const Topbar = () => {
 
       {/* Account */}
       <SignedIn>
-        <div className="flex h-11 shrink-0 items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900 pl-4 pr-1.5">
+        <div className="flex h-10 shrink-0 items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900 p-1 md:h-11 md:pl-4 md:pr-1.5">
           <span className="hidden max-w-[120px] truncate text-sm font-medium md:inline">{user?.firstName}</span>
           <UserButton appearance={{ elements: { avatarBox: "size-8" } }} />
         </div>
       </SignedIn>
       <SignedOut>
-        <div className="shrink-0 [&_button]:h-11 [&_button]:rounded-full [&_button]:px-5">
+        <div className="shrink-0 [&_button]:h-10 [&_button]:rounded-full [&_button]:px-4 md:[&_button]:h-11 md:[&_button]:px-5">
           <SignInOAuthButton />
         </div>
       </SignedOut>

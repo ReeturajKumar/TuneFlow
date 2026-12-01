@@ -18,17 +18,17 @@ const MessageInput = () => {
 	};
 
 	return (
-		<div className='p-4 mt-auto border-t border-zinc-800'>
+		<div className='mt-auto border-t border-zinc-800 p-2 sm:p-4'>
 			<div className='flex gap-2'>
 				<Input
 					placeholder='Type a message'
 					value={newMessage}
 					onChange={(e) => setNewMessage(e.target.value)}
-					className='bg-zinc-800 border-none'
+					className='h-10 rounded-full border-none bg-zinc-800 px-4 text-base sm:text-sm'
 					onKeyDown={(e) => e.key === "Enter" && handleSend()}
 				/>
 
-				<Button size={"icon"} onClick={handleSend} disabled={!newMessage.trim()}>
+				<Button size={"icon"} onClick={handleSend} disabled={!newMessage.trim()} aria-label="Send message" className="size-10 shrink-0 rounded-full">
 					<Send className='size-4' />
 				</Button>
 			</div>

@@ -27,7 +27,7 @@ const LeftLayout = () => {
   }, [fetchAlbums]);
 
   return (
-    <nav className="flex h-full w-16 shrink-0 flex-col items-center gap-2 py-4" aria-label="Main">
+    <nav className="hidden h-full w-16 shrink-0 flex-col items-center gap-2 py-4 md:flex" aria-label="Main">
       <NavLink to="/" title="TuneFlow" aria-label="TuneFlow home" className="mb-3">
         <img src="/logo.png" alt="" className="size-8" />
       </NavLink>

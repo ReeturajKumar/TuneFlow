@@ -95,7 +95,7 @@ const RightLayout = () => {
   const offline = friends.filter((f) => !f.online);
 
   return (
-    <aside className="flex h-full flex-col rounded-2xl border border-zinc-800 bg-zinc-900 p-3">
+    <aside className="flex h-full flex-col border-l border-zinc-800 py-3 pl-3">
       <div className="flex items-center justify-between gap-2 px-2 pb-1 pt-2">
         <h2 className="text-lg font-bold tracking-tight">Friends Activity</h2>
         {user && (

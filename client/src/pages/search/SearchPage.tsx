@@ -53,7 +53,7 @@ const SearchPage = () => {
 
   return (
     <main className="h-full overflow-hidden">
-      <ScrollArea className="h-[calc(100vh-180px)]">
+      <ScrollArea className="h-full">
         <div className="space-y-8 px-1 py-3">
           {q && <h1 className="text-3xl font-bold">Results for “{query.trim()}”</h1>}
           {!q ? (

@@ -9,7 +9,7 @@ const RecentPage = () => {
 
   return (
     <main className="h-full overflow-hidden">
-      <ScrollArea className="h-[calc(100vh-180px)]">
+      <ScrollArea className="h-full">
         <div className="px-1 py-3">
           <div className="mb-6 flex items-center justify-between gap-4">
             <h1 className="text-3xl font-bold">Recently Played</h1>

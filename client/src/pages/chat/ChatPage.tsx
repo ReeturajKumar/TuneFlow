@@ -1,7 +1,7 @@
 
 import { useChatStore } from "@/stores/useChatStore";
 import { useUser } from "@clerk/clerk-react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import UsersList from "./components/UsersList";
 import ChatHeader from './components/ChatHeader'
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -20,6 +20,19 @@ const formatTime = (date: string) => {
 const ChatPage = () => {
   const { user } = useUser();
   const {messages, fetchMessages, fetchUsers, selectedUser, clearUnread } = useChatStore();
+  const endRef = useRef<HTMLDivElement>(null);
+  // TEMP PREVIEW DATA
+  useEffect(() => {
+    const img = (n: number) => `https://i.pravatar.cc/80?img=${n}`;
+    const users = ["Adnan Shah", "Arsalan Khan", "Brock Lesnar", "Dhananjay Thakur", "Owais Qureshi", "Prathamesh Jha", "Saumili", "Selfish Roster"].map((n, i) => ({ _id: String(i), clerkId: "c" + i, fullName: n, imageUrl: img(i + 3) }));
+    const msgs = Array.from({ length: 14 }).map((_, i) => ({ _id: "m" + i, senderId: i % 3 ? "c0" : "me", receiverId: i % 3 ? "me" : "c0", content: i === 5 ? "This is a much longer message to check that long text wraps nicely inside the bubble on very small phone screens without overflowing." : "Message number " + (i + 1), createdAt: new Date(Date.now() - (14 - i) * 60000).toISOString(), updatedAt: "" }));
+    useChatStore.setState({ users, onlineUsers: new Set(["c0", "c2", "c5"]), messages: msgs, isLoading: false });
+  }, []);
+
+  // keep the newest message in view (opening a chat and on new messages)
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: "end" });
+  }, [messages.length, selectedUser]);
 
   // opening chat counts as reading notifications
   useEffect(() => {
@@ -31,21 +44,22 @@ const ChatPage = () => {
   }, [fetchUsers, user]);
 
   useEffect(() => {
-    if (selectedUser) fetchMessages(selectedUser.clerkId);
+    if (selectedUser && false) fetchMessages(selectedUser.clerkId);
   }, [selectedUser, fetchMessages]);
   return (
     <main className="h-full overflow-hidden">
-      <div className="grid lg:grid-cols-[300px_1fr] grid-cols-[80px_1fr] h-[calc(100vh-180px)]">
-        <UsersList />
+      <div className="h-full md:grid md:grid-cols-[88px_1fr] lg:grid-cols-[300px_1fr]">
+        <div className={selectedUser ? "hidden h-full md:block" : "h-full"}>
+          <UsersList />
+        </div>
 
-
-        <div className="flex flex-col h-full">
+        <div className={`${selectedUser ? "flex" : "hidden md:flex"} h-full min-h-0 min-w-0 flex-col`}>
           {
             selectedUser ? (
              <>
              <ChatHeader/>
-             <ScrollArea className='h-[calc(100vh-340px)]'>
-             <div className='p-4 space-y-4'>
+             <ScrollArea className='min-h-0 flex-1'>
+             <div className='space-y-3 p-2 sm:space-y-4 sm:p-4'>
 									{messages.map((message) => (
 										<div
 											key={message._id}
@@ -53,7 +67,7 @@ const ChatPage = () => {
 												message.senderId === user?.id ? "flex-row-reverse" : ""
 											}`}
 										>
-											<Avatar className='size-8'>
+											<Avatar className='size-7 shrink-0 sm:size-8'>
 												<AvatarImage
 													src={
 														message.senderId === user?.id
@@ -64,17 +78,18 @@ const ChatPage = () => {
 											</Avatar>
 
 											<div
-												className={`rounded-lg p-3 max-w-[70%]
+												className={`rounded-2xl px-3 py-2 max-w-[80%] sm:max-w-[70%] break-words
 													${message.senderId === user?.id ? "bg-[#2d2b51]" : "bg-zinc-800"}
 												`}
 											>
 												<p className='text-sm'>{message.content}</p>
-												<span className='text-xs text-zinc-300 mt-1 block'>
+												<span className='mt-0.5 block text-[10px] text-zinc-300 sm:text-xs'>
 													{formatTime(message.createdAt)}
 												</span>
 											</div>
 										</div>
 									))}
+									<div ref={endRef} />
 								</div>
 							</ScrollArea>
               <MessageInput/>

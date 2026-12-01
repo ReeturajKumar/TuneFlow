@@ -8,7 +8,7 @@ const AlbumTabContent = () => {
   return (
     <div className="bg-zinc-800/50 border-zinc-700/50">
       <CardHeader>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <CardTitle className="flex items-center gap-2">
               <Library className="size-5 text-violet-500"/>

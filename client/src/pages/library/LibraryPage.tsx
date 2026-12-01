@@ -13,7 +13,7 @@ const LibraryPage = () => {
 
   return (
     <main className="h-full overflow-hidden">
-      <ScrollArea className="h-[calc(100vh-180px)]">
+      <ScrollArea className="h-full">
         <section className="px-1 py-3" aria-labelledby="library-heading">
           <SectionHeader id="library-heading" title="Your Library" subtitle="All your playlists in one place" />
           {isLoading && albums.length === 0 ? (

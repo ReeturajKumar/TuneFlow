@@ -26,11 +26,11 @@ const AdminPage = () => {
   if (!isAdmin && !isLoading) return <div className="p-8 text-zinc-400">{error || "Unauthorized - admin access only"}</div>;
 
   return (
-  <div className="min-h-screen bg-gradient-to-b from-zinc-900 via-zinc-900 to-black text-zinc-100 p-8">
+  <div className="min-h-dvh bg-gradient-to-b from-zinc-900 via-zinc-900 to-black p-4 text-zinc-100 sm:p-8">
     <Header/>
     <DashboardStats/>
     <Tabs defaultValue="songs" className="space-y-8">
-      <TabsList className="p-3 bg-zinc-800/50">
+      <TabsList className="w-full bg-zinc-800/50 p-3 sm:w-auto">
         <TabsTrigger  value="songs" className="data-[state=active]:bg-zinc-700 w-full ">
           <Music className="mr-2 size-4" /> Songs
         </TabsTrigger>

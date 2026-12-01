@@ -34,7 +34,14 @@ const SignInOAuthButton = () => {
       disabled={isSigningIn} // Disable button while signing in
       aria-label="Sign in with Google"
     >
-      {isSigningIn ? "Signing in..." : "Continue with Google"}
+      {isSigningIn ? (
+        "Signing in..."
+      ) : (
+        <>
+          <span className="sm:hidden">Sign in</span>
+          <span className="hidden sm:inline">Continue with Google</span>
+        </>
+      )}
     </Button>
   );
 };

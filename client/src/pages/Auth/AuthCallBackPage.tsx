@@ -33,7 +33,7 @@ useEffect(() => {
 
 
   return (
-    <div className="h-screen w-full bg-black flex items-center justify-center">
+    <div className="flex h-dvh w-full items-center justify-center bg-black">
       <Card className="w-[90%] max-w-md bg-zinc-900 border-zinc-800">
         <CardContent className="flex flex-col items-center gap-4 pt-6">
           <Loader className="w-10 h-10 text-[#6c63ff] animate-spin" />

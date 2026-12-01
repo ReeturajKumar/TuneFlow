@@ -47,7 +47,7 @@ const HomePage = () => {
 
   return (
     <main className="h-full overflow-hidden">
-      <ScrollArea className="h-[calc(100vh-180px)]">
+      <ScrollArea className="h-full">
         <div className="px-1 py-3">
 
           {/* Playlists first */}
